@@ -10,7 +10,9 @@ opt.signcolumn = "yes"
 opt.cursorline = true
 opt.termguicolors = true
 opt.scrolloff = 8
-opt.wrap = false
+opt.wrap = true
+opt.linebreak = true
+opt.breakindent = true
 
 -- Indentation
 opt.tabstop = 2
