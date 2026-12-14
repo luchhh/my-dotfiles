@@ -37,6 +37,23 @@
       lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
   };
 
+  # The Cinnamon menu opens on a bare Super press, and on X11 it grabs the keyboard
+  # while Super is down, which swallows the first Space of Super+Space. Clear its
+  # shortcut; the menu still opens from the panel. Cinnamon writes this file, so
+  # edit the value in place instead of linking it. Cinnamon creates it on the first
+  # login, so on a fresh install run the switch again after logging in.
+  home.activation.cinnamonMenuHotkey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    menu="$HOME/.config/cinnamon/spices/menu@cinnamon.org/0.json"
+    if [ -f "$menu" ] && [ "$(${pkgs.jq}/bin/jq -r '."overlay-key".value' "$menu")" != "::" ]; then
+      updated=$(${pkgs.jq}/bin/jq --indent 4 '."overlay-key".value = "::"' "$menu")
+      if [ -z "''${DRY_RUN:-}" ]; then
+        printf '%s\n' "$updated" > "$menu"
+        /usr/bin/dbus-send --session --dest=org.Cinnamon /org/Cinnamon \
+          org.Cinnamon.ReloadXlet string:'menu@cinnamon.org' string:'APPLET' || true
+      fi
+    fi
+  '';
+
   # Apps that run fine sandboxed come from Flathub; dev tools that need the Nix
   # environment (VS Code, Ghostty) come from Nix
   services.flatpak = {
