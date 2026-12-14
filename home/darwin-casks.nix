@@ -3,7 +3,6 @@
   "bitwarden"
   "brave-browser"
   "claude"
-  "cursor"
   "deezer"
   "ghostty"
   "google-chrome"

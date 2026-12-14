@@ -124,6 +124,9 @@ in
     initContent = "source ~/.config/zsh/init.zsh";
   };
 
+  # settings.json stays unmanaged: VS Code writes to it itself
+  programs.vscode.enable = true;
+
   xdg.configFile = {
     "nvim".source = link "config/nvim";
     "zsh".source = ../config/zsh;
