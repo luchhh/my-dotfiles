@@ -28,6 +28,11 @@
     "org/cinnamon/desktop/keybindings/wm" = {
       switch-input-source = [ "XF86Keyboard" ];
       switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
+      # Cmd+Tab and Cmd+` as on macOS, next to the Alt defaults
+      switch-windows = [ "<Alt>Tab" "<Super>Tab" ];
+      switch-windows-backward = [ "<Shift><Alt>Tab" "<Shift><Super>Tab" ];
+      switch-group = [ "<Alt>Above_Tab" "<Super>Above_Tab" ];
+      switch-group-backward = [ "<Shift><Alt>Above_Tab" "<Shift><Super>Above_Tab" ];
     };
     "org/gnome/desktop/wm/keybindings" = {
       switch-input-source = [ "XF86Keyboard" ];
