@@ -117,6 +117,8 @@ in
 
   programs.zsh = {
     enable = true;
+    # The XDG default would put .zshrc in ~/.config/zsh, next to the files from config/zsh
+    dotDir = config.home.homeDirectory;
     # init.zsh runs compinit itself
     enableCompletion = false;
     initContent = "source ~/.config/zsh/init.zsh";
