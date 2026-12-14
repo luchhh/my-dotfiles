@@ -1,71 +1,90 @@
 # My Dotfiles
 
-Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/).
+Personal dotfiles managed with [Nix](https://nixos.org/) and [home-manager](https://github.com/nix-community/home-manager).
+One flake describes the packages and config files of every machine; today that is `gg`, a laptop running Linux Mint.
 
-## Bootstrap (new machine)
+## Layout
 
-The only manual step is installing Homebrew and chezmoi. Everything else is automated.
+| Path | Content |
+|---|---|
+| `flake.nix` | Inputs and one `homeConfigurations` entry per machine |
+| `home/common.nix` | Everything shared: CLI packages, zsh, git, tmux, nvim, Claude Code |
+| `home/linux.nix` | Linux only: Flatpak GUI apps, systemd timer, `xclip` |
+| `home/darwin.nix` | macOS only, not used yet: launchd agent |
+| `home/darwin-casks.nix` | Homebrew casks for a future Mac |
+| `hosts/<name>.nix` | User name and home directory of one machine |
+| `config/` | The config files themselves, in their usual format |
 
-```bash
-# 1. Install Homebrew
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+## Bootstrap (new Linux machine)
 
-# 2. Install chezmoi
-brew install chezmoi
+1. Install Nix:
+   ```sh
+   curl -fsSL https://install.determinate.systems/nix | sh -s -- install
+   ```
+2. Clone the repo to `~/Dev/my-dotfiles`.
+   The nvim config links straight to this checkout, so the path matters.
+   ```sh
+   nix shell nixpkgs#git -c git clone https://github.com/luchhh/my-dotfiles.git ~/Dev/my-dotfiles
+   ```
+3. Apply it.
+   `-b hm-backup` renames files that are in the way instead of failing.
+   ```sh
+   nix run home-manager/master -- switch --flake ~/Dev/my-dotfiles#luchhh@gg -b hm-backup
+   ```
+4. Make zsh the login shell (needs `sudo`, once per machine):
+   ```sh
+   sudo apt install zsh
+   chsh -s /usr/bin/zsh
+   ```
+5. Add secrets to `~/.config/secrets.sh`, which is not in the repo.
+   Each switch lists the ones that are missing.
 
-# 3. Init and apply dotfiles
-chezmoi init --apply https://github.com/luchhh/my-dotfiles.git
-```
+For a new machine, copy `hosts/gg.nix`, adjust it, and add an entry to `flake.nix`.
 
-`chezmoi apply` will:
-- Deploy all config files
-- Run `brew bundle` to install all apps and tools from the Brewfile
+## Daily use
 
-**After applying**, hook up the zsh config (one-time, per machine):
-```bash
-echo 'source ~/.config/zsh/init.zsh' >> ~/.zshrc
-```
-This is needed because chezmoi doesn't manage `~/.zshrc` directly, so this line tells zsh where to load the config from.
+Edit files in `~/Dev/my-dotfiles`, then run `hms` (alias for `home-manager switch --flake ~/Dev/my-dotfiles`).
+Changes under `config/nvim` apply right away, without `hms`.
 
-**Set your git identity** (also one-time, not stored in the repo for privacy):
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "your@email.com"
-```
-
-Then restart your terminal or run `source ~/.zshrc`.
-
-## What's Included
+## What's included
 
 ### zsh
-- **Custom prompt**: Shows current directory and git branch with dirty indicator
+- **Custom prompt**: shows current directory and git branch with dirty indicator
 - **Aliases**:
   - Navigation: `..`, `...`
   - Git shortcuts: `ga`, `gs`, `gc`, `gco`, `gd`, `gl`, `gpu`, etc.
+  - `gitdive`: repo statistics when joining a new project
 - **Colors**: ANSI color variables for scripting
-- **Path**: Homebrew integration for Apple Silicon
 - **Optional**: fzf integration if installed
 
 ### tmux
 - **Prefix**: `Ctrl+a` (instead of default `Ctrl-b`)
-- **Mouse**: Enabled
-- **Vi mode**: Copy mode uses vim keybindings
+- **Mouse**: enabled
+- **Vi mode**: copy mode uses vim keybindings and copies to the system clipboard (`pbcopy` on macOS, `xclip` on Linux)
 - **Pane splitting**: `prefix + v` (horizontal), `prefix + i` (vertical)
-- **Pane navigation**: `Alt-h/j/k/l` with vim-tmux-navigator awareness
+- **Pane navigation**: `Ctrl-h/j/k/l`
 - **Theme**: Catppuccin color scheme
+- **Plugins**: tmux-resurrect and tmux-continuum, from nixpkgs
 - **Other bindings**:
-  - `prefix + Space` — Zoom pane
-  - `prefix + t` — Choose session tree
-  - `prefix + r` — Reload config
-  - `prefix + b` — Break pane to new window
+  - `prefix + Space`: zoom pane
+  - `prefix + t`: choose session tree
+  - `prefix + r`: reload config
+  - `prefix + b`: break pane to new window
 
 ### inputrc
 - Vi editing mode for readline-based applications
 - `Ctrl-l` clears screen in both command and insert modes
 
 ### Ghostty
-- `macos-option-as-alt = left` — left Option produces `Alt` sequences (word jump, etc.), right Option produces special characters (`@`, etc.)
+- `macos-option-as-alt = left`: on macOS, left Option produces `Alt` sequences, right Option produces special characters
+- Shift+Enter sends a distinct key sequence that passes through tmux
 
 ### Claude Code
-- Skills: `/commit`, `/ship`
+- Commands: `/commit`, `/describe`, `/ship`
 - Global rules in `~/.claude/CLAUDE.md`
+- `settings.json` is generated from `home/common.nix` on each switch, keeping Claude Code's own `autoMode` block
+- Onshape MCP server: run `install-onshape-mcp` once, then add the API keys it asks for
+
+### News summary
+`send_news_summary.sh` sends `~/Documents/Claude/news_summary.txt` to Telegram on Saturday and Sunday at 9:00.
+A systemd user timer runs it on Linux, a launchd agent on macOS.

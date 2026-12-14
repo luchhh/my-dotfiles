@@ -1,14 +1,13 @@
 #!/bin/sh
 # Install and register the Onshape MCP server (local stdio).
-# run_onchange_ means chezmoi re-runs this whenever the script content changes.
+# Run it by hand once per machine, and again after bumping COMMIT.
 #
-# Unlike the remote HTTP servers in run_once_register-claude-mcp-servers.sh,
 # Onshape has no hosted MCP endpoint, so it has to be cloned and built locally.
 #
 # Credentials are NOT handled here. Create an API key (dev-portal.onshape.com/keys)
 # with "read your documents" + "write to your documents" only — no delete, share,
 # purchase or profile — and put it in $DEST/.env. That file is gitignored and
-# never enters chezmoi. Write tools are gated per call in ~/.claude/settings.json.
+# never enters the dotfiles repo. Write tools are gated per call in ~/.claude/settings.json.
 
 set -eu
 
