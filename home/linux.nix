@@ -11,6 +11,7 @@
 
   # GUI apps come from Flathub: Nix-built GUI apps need nixGL outside NixOS
   services.flatpak = {
+    enable = true;
     packages = [
       "com.bitwarden.desktop"
       "com.brave.Browser"
