@@ -74,6 +74,9 @@
       "org.telegram.desktop"
       "us.zoom.Zoom"
     ];
+    # This MacBook drives the screen with the GT 750M on nouveau, which stays at
+    # its boot clocks. Brave renders on the Intel Iris Pro instead and feels faster
+    overrides.settings."com.brave.Browser".Environment.DRI_PRIME = "1";
     update.auto = {
       enable = true;
       onCalendar = "weekly";
