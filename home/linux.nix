@@ -5,6 +5,8 @@
   targets.genericLinux.enable = true;
 
   home.packages = with pkgs; [
+    # macOS gets Ghostty as a cask
+    ghostty
     # tmux copy-command
     xclip
   ];
@@ -16,6 +18,8 @@
       "com.bitwarden.desktop"
       "com.brave.Browser"
       "com.google.Chrome"
+      # WhatsApp Web wrapper; WhatsApp has no Linux app
+      "com.rtosta.zapzap"
       "com.slack.Slack"
       "md.obsidian.Obsidian"
       "org.telegram.desktop"
