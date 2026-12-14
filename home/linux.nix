@@ -33,7 +33,7 @@
       switch-input-source = [ "XF86Keyboard" ];
       switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
     };
-    "org/freedesktop/ibus/general/hotkey".triggers =
+    "desktop/ibus/general/hotkey".triggers =
       lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
   };
 
