@@ -1,17 +1,44 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  # Sets XDG_DATA_DIRS and friends on a distro that is not NixOS
+  # Sets XDG_DATA_DIRS and friends on a distro that is not NixOS. Nix-built GUI
+  # apps also need `sudo non-nixos-gpu-setup` once; the first switch prints the path.
   targets.genericLinux.enable = true;
 
   home.packages = with pkgs; [
+    # Raycast replacement: enable the Applications, Calculator (Qalculate) and
+    # Clipboard plugins and set the hotkey to Meta+Space in its settings
+    albert
     # macOS gets Ghostty as a cask
     ghostty
     # tmux copy-command
     xclip
   ];
 
-  # GUI apps come from Flathub: Nix-built GUI apps need nixGL outside NixOS
+  xdg.configFile."autostart/albert.desktop".source = "${pkgs.albert}/share/applications/albert.desktop";
+
+  # Free Super+Space (Cmd+Space on a Mac keyboard) for Albert; the keyboard key
+  # still switches the input source
+  dconf.settings = {
+    "org/cinnamon/desktop/keybindings/wm" = {
+      switch-input-source = [ "XF86Keyboard" ];
+      switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
+    };
+    "org/gnome/desktop/wm/keybindings" = {
+      switch-input-source = [ "XF86Keyboard" ];
+      switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
+    };
+    "org/freedesktop/ibus/general/hotkey".triggers =
+      lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
+  };
+
+  # Apps that run fine sandboxed come from Flathub; dev tools that need the Nix
+  # environment (VS Code, Ghostty) come from Nix
   services.flatpak = {
     enable = true;
     packages = [
