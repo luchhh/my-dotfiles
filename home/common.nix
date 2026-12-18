@@ -104,8 +104,11 @@ in
     httpyac
     neovim
     ninja
+    nix-direnv
     poppler-utils
     probe-rs-tools
+    # Each project picks its toolchain with rust-toolchain.toml
+    rustup
     smartmontools
     ssm-session-manager-plugin
     terraform
@@ -132,6 +135,8 @@ in
     "zsh".source = ../config/zsh;
     "ghostty/config".source = ../config/ghostty/config;
     "direnv/direnv.toml".source = ../config/direnv/direnv.toml;
+    # Caches `use flake` shells and keeps them from being garbage collected
+    "direnv/lib/nix-direnv.sh".source = "${pkgs.nix-direnv}/share/nix-direnv/direnvrc";
     "git/config".source = ../config/git/config;
     "git/ignore".source = ../config/git/ignore;
   };
